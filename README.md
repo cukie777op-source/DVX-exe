@@ -1,6 +1,6 @@
 # DVX.exe
 
-Plataforma de descoberta e distribuição de aplicativos, jogos e sites.
+Centro de descoberta e distribuição de aplicativos, jogos e sites.
 
 ## Stack
 - React + Vite
@@ -9,13 +9,14 @@ Plataforma de descoberta e distribuição de aplicativos, jogos e sites.
 
 ## Desenvolvimento
 1. Instale Node.js LTS.
-2. Execute `npm install`.
-3. Copie `.env.example` para `.env` e preencha as variáveis do Supabase.
-4. Execute `npm run dev`.
+2. Execute npm install.
+3. Copie .env.example para .env e preencha as variáveis do Supabase.
+4. Execute npm run dev.
 
-Sem as variáveis do Supabase, a interface abre em modo de configuração e não inventa catálogo ou downloads.
+Sem variáveis do Supabase, o site abre em modo de configuração e não inventa catálogo ou links.
 
-## Backend
-Execute `supabase/schema.sql` no SQL Editor do seu projeto Supabase. O primeiro administrador deve ser promovido manualmente pelo proprietário no banco, alterando `profiles.role` para `admin` após criar a conta.
+## Banco e permissões
+Execute supabase/schema.sql no SQL Editor do Supabase. Depois de criar sua conta, promova o proprietário manualmente com a instrução comentada no final do SQL. Não exponha a chave service_role no frontend.
 
-Nunca coloque a chave service_role no frontend. Use apenas a chave anon/public.
+## Estado atual
+A fundação do catálogo, navegação, temas, favoritos locais, tutorial, detalhes, contagem de download e login administrativo está implementada. O CRUD administrativo completo, gerenciador de PNGs e notificações precisam da conexão e configuração do backend.
