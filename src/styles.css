@@ -33,3 +33,7 @@
 @media(pointer:coarse), (prefers-reduced-motion:reduce){.cursor-orb{display:none!important}}
 
 .detail-facts{grid-template-columns:repeat(5,minmax(0,1fr))}.image-folder-select{width:100%;margin:5px 0 7px;padding:6px;background:#0b0b10;border:1px solid var(--line);border-radius:5px;color:var(--muted);font:9px 'DM Sans'}@media(max-width:650px){.detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.brand-logo-image{width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:8px;background:var(--panel);border:1px solid var(--line);padding:3px}.branding-preview{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.branding-preview>div{min-height:110px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:14px;border:1px solid var(--line);background:var(--panel);border-radius:8px}.branding-preview>div>b{font:700 23px 'Space Grotesk';color:var(--text)}.branding-preview>div>b span{color:var(--accent)}.branding-preview img{max-width:180px;max-height:55px;object-fit:contain}.branding-preview .icon-preview{width:54px;height:54px;object-fit:contain}.icon-preview-fallback{width:54px;height:54px;border:1px solid var(--accent);border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--accent);font:700 25px 'Space Grotesk'}.branding-preview .section-kicker{font-size:8px}
+@media(max-width:650px){.branding-preview{grid-template-columns:1fr}.brand-logo-image{width:34px;height:34px;flex-basis:34px}}
