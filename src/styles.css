@@ -310,3 +310,64 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .hero-core,.hero-float-top{animation:none!important}
   .cursor-orb{display:none!important}
 }
+
+/* =========================================================
+   DVX.EXE / CHROMATIC THEME CUT
+   A luminous diagonal ribbon sweeps across the viewport
+   when the user changes the active color environment.
+   ========================================================= */
+.theme-transition{
+  position:fixed;inset:0;z-index:1600;overflow:hidden;
+  pointer-events:none;isolation:isolate;
+  animation:dvx-theme-flash 1.12s ease-out both;
+}
+.theme-transition::before{
+  content:"";position:absolute;inset:-18%;
+  background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--wipe-color) 24%,transparent),transparent 58%);
+  opacity:0;animation:dvx-theme-aura 1.12s ease-out both;
+}
+.theme-transition__blade{
+  position:absolute;left:-55vw;top:-22vh;width:48vw;height:145vh;
+  transform:translate3d(-25vw,0,0) rotate(-18deg);
+  background:linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in srgb,var(--wipe-color) 12%,transparent) 15%,
+    color-mix(in srgb,var(--wipe-color) 72%,transparent) 34%,
+    var(--wipe-color) 45%,
+    rgba(255,255,255,.96) 50%,
+    var(--wipe-color) 55%,
+    color-mix(in srgb,var(--wipe-color) 72%,transparent) 67%,
+    transparent 100%);
+  filter:drop-shadow(0 0 22px var(--wipe-color)) drop-shadow(0 0 62px var(--wipe-color));
+  opacity:0;
+  animation:dvx-theme-cut 1.12s cubic-bezier(.68,0,.2,1) both;
+}
+.theme-transition__blade::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 38%,rgba(255,255,255,.22) 49%,transparent 61%);
+  mix-blend-mode:screen;
+}
+.theme-transition__blade::after{
+  content:"";position:absolute;top:0;bottom:0;left:49.4%;width:2px;
+  background:#fff;box-shadow:0 0 8px #fff,0 0 22px #fff,0 0 54px var(--wipe-color);
+}
+@keyframes dvx-theme-cut{
+  0%{transform:translate3d(-25vw,0,0) rotate(-18deg);opacity:0}
+  9%{opacity:1}
+  72%{opacity:.94}
+  100%{transform:translate3d(260vw,0,0) rotate(-18deg);opacity:0}
+}
+@keyframes dvx-theme-aura{
+  0%,100%{opacity:0;transform:scale(.94)}
+  32%{opacity:.7;transform:scale(1.04)}
+  68%{opacity:.22;transform:scale(1.08)}
+}
+@keyframes dvx-theme-flash{
+  0%,100%{background:rgba(0,0,0,0)}
+  32%{background:rgba(255,255,255,.025)}
+  58%{background:rgba(0,0,0,0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .theme-transition{display:none!important;animation:none!important}
+  .theme-transition__blade,.theme-transition::before{animation:none!important}
+}
