@@ -11,6 +11,7 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 alter table public.profiles add column if not exists avatar_url text;
+alter table public.apps add column if not exists featured boolean not null default false;
 
 create table if not exists public.apps (
   id uuid primary key default gen_random_uuid(),
@@ -44,6 +45,9 @@ create table if not exists public.versions (
   unique (app_id, version)
 );
 
+alter table public.versions add column if not exists file_name text;
+alter table public.versions add column if not exists file_type text;
+
 create table if not exists public.downloads (
   id uuid primary key default gen_random_uuid(),
   app_id uuid not null references public.apps(id) on delete cascade,
@@ -65,6 +69,8 @@ create table if not exists public.images (
   created_at timestamptz not null default now()
 );
 
+alter table public.images add column if not exists folder text not null default 'general';
+
 create table if not exists public.banners (
   id uuid primary key default gen_random_uuid(),
   title text not null,
@@ -81,6 +87,17 @@ create table if not exists public.site_announcements (
   body text,
   kind text not null default 'info' check (kind in ('info','success','warning')),
   active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  app_id uuid references public.apps(id) on delete cascade,
+  version_id uuid references public.versions(id) on delete set null,
+  title text not null,
+  body text,
+  read_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -105,6 +122,7 @@ create index if not exists downloads_app_created_idx on public.downloads (app_id
 create index if not exists favorites_user_created_idx on public.favorites (user_id, created_at desc);
 create index if not exists banners_active_created_idx on public.banners (active, created_at desc);
 create index if not exists announcements_active_created_idx on public.site_announcements (active, created_at desc);
+create index if not exists notifications_user_created_idx on public.notifications (user_id, created_at desc);
 
 -- Repair any old data with zero or multiple "latest" flags before enforcing one per app.
 with ranked_versions as (
@@ -217,6 +235,38 @@ create trigger on_dvx_version_changed
 after insert or update or delete on public.versions
 for each row execute procedure public.sync_dvx_latest_version();
 
+
+-- Notify users who favorited an app when a new version becomes the latest.
+create or replace function public.notify_dvx_favorite_version()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if new.is_latest and (
+    tg_op = 'INSERT'
+    or (tg_op = 'UPDATE' and not old.is_latest)
+  ) then
+    insert into public.notifications (user_id, app_id, version_id, title, body)
+    select f.user_id,
+           new.app_id,
+           new.id,
+           'Nova versão disponível',
+           a.name || ' recebeu a versão ' || new.version || '.'
+    from public.favorites f
+    join public.apps a on a.id = f.app_id
+    where f.app_id = new.app_id;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists on_dvx_favorite_version_published on public.versions;
+create trigger on_dvx_favorite_version_published
+after insert or update on public.versions
+for each row execute procedure public.notify_dvx_favorite_version();
+
 -- Row Level Security
 alter table public.profiles enable row level security;
 alter table public.apps enable row level security;
@@ -227,6 +277,7 @@ alter table public.banners enable row level security;
 alter table public.site_announcements enable row level security;
 alter table public.site_settings enable row level security;
 alter table public.favorites enable row level security;
+alter table public.notifications enable row level security;
 
 -- Profiles: users can read and edit only their own public profile fields.
 -- Role changes remain an owner-controlled operation in the SQL Editor.
@@ -347,6 +398,19 @@ with check (user_id = (select auth.uid()));
 
 grant execute on function public.is_dvx_admin() to authenticated;
 
+
+-- Account notifications: users can only read their own updates and mark them read.
+drop policy if exists "users read own notifications" on public.notifications;
+create policy "users read own notifications"
+on public.notifications for select to authenticated
+using (user_id = (select auth.uid()));
+
+drop policy if exists "users update own notifications" on public.notifications;
+create policy "users update own notifications"
+on public.notifications for update to authenticated
+using (user_id = (select auth.uid()))
+with check (user_id = (select auth.uid()));
+
 -- API table privileges. RLS remains the authorization boundary.
 grant select on public.apps, public.versions, public.banners, public.site_announcements to anon, authenticated;
 grant select on public.site_settings to authenticated;
@@ -355,6 +419,9 @@ grant select on public.images to authenticated;
 grant insert on public.downloads to anon, authenticated;
 grant select on public.downloads to authenticated;
 grant select, insert, update, delete on public.favorites to authenticated;
+grant select on public.notifications to authenticated;
+revoke update on public.notifications from anon, authenticated;
+grant update (read_at) on public.notifications to authenticated;
 
 -- Public image bucket; writes are restricted to administrators by storage RLS.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -388,3 +455,33 @@ using (bucket_id = 'dvx-images' and public.is_dvx_admin());
 -- Promote the project owner manually after creating the account:
 -- UPDATE public.profiles SET role = 'admin' WHERE id = 'UUID_DA_CONTA_PROPRIETARIA';
 -- Never put the service_role key in the frontend or commit it to GitHub.
+
+-- Small distributable files. Larger packages should use an external release URL.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('dvx-files','dvx-files',true,5242880,null)
+on conflict (id) do update
+set public = true,
+    file_size_limit = 5242880,
+    allowed_mime_types = null;
+
+drop policy if exists "public read downloadable files" on storage.objects;
+create policy "public read downloadable files"
+on storage.objects for select to anon, authenticated
+using (bucket_id = 'dvx-files');
+
+drop policy if exists "admins upload downloadable files" on storage.objects;
+create policy "admins upload downloadable files"
+on storage.objects for insert to authenticated
+with check (bucket_id = 'dvx-files' and public.is_dvx_admin());
+
+drop policy if exists "admins update downloadable files" on storage.objects;
+create policy "admins update downloadable files"
+on storage.objects for update to authenticated
+using (bucket_id = 'dvx-files' and public.is_dvx_admin())
+with check (bucket_id = 'dvx-files' and public.is_dvx_admin());
+
+drop policy if exists "admins delete downloadable files" on storage.objects;
+create policy "admins delete downloadable files"
+on storage.objects for delete to authenticated
+using (bucket_id = 'dvx-files' and public.is_dvx_admin());
+
