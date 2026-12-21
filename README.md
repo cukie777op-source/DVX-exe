@@ -93,4 +93,4 @@ O workflow **DVX.exe CI** valida a instalação e o build a cada atualização n
 - A contagem representa downloads iniciados pelo site, não instalações concluídas.
 - A confirmação de e-mail depende da configuração do Supabase Auth.
 - Favoritos e histórico sincronizam quando o usuário está conectado.
-- A publicação online ainda exige configurar hospedagem (por exemplo, Vercel ou Netlify) e inserir as variáveis de ambiente nesse provedor.
+- A publicação online usa a configuração pronta de Vercel ou Netlify presente no repositório. Na plataforma de hospedagem, configure o comando `npm run build`, a pasta `dist` e as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. No Supabase, em **Authentication → URL Configuration**, atualize o Site URL e adicione o domínio publicado às Redirect URLs para confirmação de e-mail funcionar corretamente.
