@@ -48,6 +48,7 @@ alter table public.versions add column if not exists download_count bigint not n
 
 alter table public.versions add column if not exists file_name text;
 alter table public.versions add column if not exists file_type text;
+alter table public.versions add column if not exists storage_path text;
 
 create table if not exists public.downloads (
   id uuid primary key default gen_random_uuid(),
