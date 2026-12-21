@@ -498,10 +498,10 @@ using (bucket_id = 'dvx-images' and public.is_dvx_admin());
 
 -- Small distributable files. Larger packages should use an external release URL.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('dvx-files','dvx-files',true,5242880,null)
+values ('dvx-files','dvx-files',true,52428800,null)
 on conflict (id) do update
 set public = true,
-    file_size_limit = 5242880,
+    file_size_limit = 52428800,
     allowed_mime_types = null;
 
 drop policy if exists "public read downloadable files" on storage.objects;
