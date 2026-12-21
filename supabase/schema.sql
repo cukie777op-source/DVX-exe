@@ -44,6 +44,7 @@ create table if not exists public.versions (
   is_latest boolean not null default false,
   unique (app_id, version)
 );
+alter table public.versions add column if not exists download_count bigint not null default 0;
 
 alter table public.versions add column if not exists file_name text;
 alter table public.versions add column if not exists file_type text;
@@ -113,6 +114,11 @@ create table if not exists public.favorites (
   created_at timestamptz not null default now(),
   primary key (user_id, app_id)
 );
+
+-- Backfill version totals for rows created before per-version metrics existed.
+update public.versions v
+set download_count = (select count(*) from public.downloads d where d.version_id = v.id)
+where v.download_count = 0;
 
 -- Helpful indexes for the catalog, account history and latest-version lookups.
 create index if not exists apps_published_created_idx on public.apps (published, created_at desc);
@@ -189,6 +195,11 @@ begin
   update public.apps
   set download_count = download_count + 1
   where id = new.app_id;
+  if new.version_id is not null then
+    update public.versions
+    set download_count = download_count + 1
+    where id = new.version_id and app_id = new.app_id;
+  end if;
   return new;
 end;
 $$;
