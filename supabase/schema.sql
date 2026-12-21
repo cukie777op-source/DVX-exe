@@ -326,7 +326,7 @@ grant insert, update, delete on public.apps, public.versions, public.banners, pu
 grant select on public.images to authenticated;
 grant insert on public.downloads to anon, authenticated;
 grant select on public.downloads to authenticated;
-grant select, insert, delete on public.favorites to authenticated;
+grant select, insert, update, delete on public.favorites to authenticated;
 
 -- Public image bucket; writes are restricted to administrators by storage RLS.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
