@@ -11,6 +11,7 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles add column if not exists banner_url text;
 
 create table if not exists public.apps (
   id uuid primary key default gen_random_uuid(),
