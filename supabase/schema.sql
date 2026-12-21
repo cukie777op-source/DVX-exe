@@ -97,6 +97,34 @@ create table if not exists public.favorites (
   primary key (user_id, app_id)
 );
 
+-- Helpful indexes for the catalog, account history and latest-version lookups.
+create index if not exists apps_published_created_idx on public.apps (published, created_at desc);
+create index if not exists versions_app_published_idx on public.versions (app_id, published_at desc);
+create index if not exists downloads_user_created_idx on public.downloads (user_id, created_at desc);
+create index if not exists downloads_app_created_idx on public.downloads (app_id, created_at desc);
+create index if not exists favorites_user_created_idx on public.favorites (user_id, created_at desc);
+create index if not exists banners_active_created_idx on public.banners (active, created_at desc);
+create index if not exists announcements_active_created_idx on public.site_announcements (active, created_at desc);
+
+-- Repair any old data with zero or multiple "latest" flags before enforcing one per app.
+with ranked_versions as (
+  select id,
+         row_number() over (
+           partition by app_id
+           order by is_latest desc, published_at desc, id
+         ) as position
+  from public.versions
+)
+update public.versions v
+set is_latest = (ranked_versions.position = 1)
+from ranked_versions
+where ranked_versions.id = v.id
+  and v.is_latest is distinct from (ranked_versions.position = 1);
+
+create unique index if not exists versions_one_latest_per_app_idx
+on public.versions (app_id)
+where is_latest = true;
+
 -- Admin check is SECURITY DEFINER so policies on other tables can safely use it.
 create or replace function public.is_dvx_admin()
 returns boolean
