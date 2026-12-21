@@ -44,7 +44,7 @@ Contas novas começam sempre como \`role = 'user'\`. O cadastro público nunca c
 - Favoritos, notificações e histórico de downloads são isolados por usuário.
 - Só administradores gerenciam catálogo, versões, banners, comunicados, imagens e arquivos.
 - Buckets públicos permitem leitura dos arquivos publicados; upload e remoção exigem perfil administrativo.
-- Arquivos enviados ao Storage têm limite de 5 MB; arquivos maiores devem usar um endereço externo confiável.
+- Arquivos de instalação enviados ao bucket dvx-files têm limite configurado de até 50 MB no plano gratuito do Supabase; imagens continuam limitadas a 5 MB.
 
 ## Funcionalidades
 
@@ -77,7 +77,7 @@ Contas novas começam sempre como \`role = 'user'\`. O cadastro público nunca c
 - Publicar comunicados informativos, novidades e alertas.
 - Biblioteca de PNGs com pesquisa, pastas, dimensões, tamanho, cópia de URL, seleção, upload direto, substituição e exclusão.
 - Painel de identidade visual para definir logo, ícone do navegador e imagem de fundo usando itens da biblioteca.
-- Upload de arquivos pequenos e links externos para pacotes maiores.
+- Upload de pacotes de até 50 MB diretamente no Storage e links externos para pacotes maiores.
 
 ## Build de produção
 
