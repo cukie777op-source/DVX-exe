@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState} from "react";
+import React,{useEffect,useMemo,useState} from "react";
 import {supabase,isSupabaseConfigured} from "./lib/supabase";
 import {Search,Grid2X2,Gamepad2,Globe2,Palette,Shield,Heart,Download,ChevronRight,X,LogIn,LogOut,Image as ImageIcon,BarChart3,Check,Menu,Sparkles,MonitorDown,Plus,Pencil,Trash2,Upload,RefreshCw,ExternalLink,AlertCircle} from "lucide-react";
 const themes=[["Abismo","abyss"],["Oceânico","ocean"],["Crimson","crimson"],["Gold","gold"],["Flame","flame"],["Aurora","aurora"]];
