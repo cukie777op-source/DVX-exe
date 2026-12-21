@@ -407,3 +407,35 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .profile-cover-3d:hover{transform:perspective(900px) rotateX(0deg) translateY(-2px);border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.profile-cover-3d{transition:none}.profile-cover-3d:hover{transform:none}}
 @media(max-width:560px){.profile-cover-3d{height:104px}}
+
+
+/* Global modal scrolling: every popup remains reachable on short screens */
+.modal-backdrop,.tutorial-backdrop{
+  overflow-y:auto;
+  overflow-x:hidden;
+  place-items:center;
+  align-content:start;
+  padding: max(20px,4vh) 20px;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.admin-modal,.admin-modal-large,.download-modal,.tutorial-card,
+.account-modal,.notification-modal,.image-picker-modal{
+  max-height:calc(100dvh - 40px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:var(--accent) var(--panel);
+}
+.admin-modal-large{max-height:calc(100dvh - 40px)}
+.admin-layout{min-height:0}
+.admin-content{min-height:0}
+@media(max-width:650px){
+  .modal-backdrop,.tutorial-backdrop{padding:12px;place-items:start center}
+  .admin-modal,.admin-modal-large,.download-modal,.tutorial-card,
+  .account-modal,.notification-modal,.image-picker-modal{
+    max-height:calc(100dvh - 24px);
+  }
+}
