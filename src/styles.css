@@ -42,6 +42,8 @@
 
 
 
+
+.hero[data-tilt]{transform:perspective(1800px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg));}
 /* =========================================================
    DVX.EXE / PREMIUM DIMENSIONAL INTERFACE
    Pointer tilt, depth layers, glass surfaces and light fields.
