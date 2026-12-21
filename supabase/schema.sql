@@ -242,8 +242,17 @@ end;
 $$;
 
 drop trigger if exists on_dvx_version_changed on public.versions;
-create trigger on_dvx_version_changed
-after insert or update or delete on public.versions
+drop trigger if exists on_dvx_version_inserted on public.versions;
+drop trigger if exists on_dvx_version_flag_changed on public.versions;
+drop trigger if exists on_dvx_version_deleted on public.versions;
+create trigger on_dvx_version_inserted
+after insert on public.versions
+for each row execute procedure public.sync_dvx_latest_version();
+create trigger on_dvx_version_flag_changed
+after update of is_latest, app_id on public.versions
+for each row execute procedure public.sync_dvx_latest_version();
+create trigger on_dvx_version_deleted
+after delete on public.versions
 for each row execute procedure public.sync_dvx_latest_version();
 
 
@@ -280,7 +289,7 @@ $dvx_notify$;
 
 drop trigger if exists on_dvx_favorite_version_published on public.versions;
 create trigger on_dvx_favorite_version_published
-after insert or update on public.versions
+after insert or update of is_latest on public.versions
 for each row execute procedure public.notify_dvx_favorite_version();
 
 -- Row Level Security
