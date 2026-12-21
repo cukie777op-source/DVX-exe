@@ -401,7 +401,7 @@ on public.favorites for all to authenticated
 using (user_id = (select auth.uid()))
 with check (user_id = (select auth.uid()));
 
-grant execute on function public.is_dvx_admin() to authenticated;
+grant execute on function public.is_dvx_admin() to anon, authenticated;
 
 
 -- Account notifications: users can only read their own updates and mark them read.
