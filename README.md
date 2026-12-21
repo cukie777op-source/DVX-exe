@@ -62,13 +62,16 @@ Contas novas começam sempre como \`role = 'user'\`. O cadastro público nunca c
 
 ### Contas
 - Cadastro e login por e-mail.
-- Perfil com nome de exibição.
+- Perfil com nome de exibição e avatar por URL.
+- Distintivos de perfil por participação, favoritos e downloads registrados.
+- Métricas pessoais de favoritos e downloads.
 - Favoritos sincronizados no Supabase quando conectado; favoritos locais para visitantes.
 - Histórico dos últimos downloads da conta.
 - Notificações quando uma versão mais recente é publicada para um item favoritado.
 
 ### Console administrativo
 - Indicadores de apps, jogos, sites, versões, imagens e downloads.
+- Console de comunidade com lista de contas recentes, funções e inventário de arquivos dos buckets dvx-files e dvx-images.
 - Gráfico de popularidade e lista dos últimos downloads.
 - Criar, editar, publicar e excluir publicações.
 - Gerenciar versões, changelog, data, tamanho, link e versão mais recente.
