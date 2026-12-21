@@ -332,7 +332,7 @@ with check (id = (select auth.uid()));
 grant usage on schema public to anon, authenticated;
 grant select on public.profiles to authenticated;
 revoke update on public.profiles from anon, authenticated;
-grant update (display_name, avatar_url) on public.profiles to authenticated;
+grant update (display_name, avatar_url, banner_url) on public.profiles to authenticated;
 
 -- Catalog
 drop policy if exists "published apps readable" on public.apps;
