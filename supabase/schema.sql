@@ -332,9 +332,6 @@ with check (public.is_dvx_admin());
 
 -- Settings and personal favorites
 drop policy if exists "settings readable" on public.site_settings;
-create policy "settings readable"
-on public.site_settings for select to anon, authenticated
-using (true);
 
 drop policy if exists "admins manage settings" on public.site_settings;
 create policy "admins manage settings"
@@ -348,8 +345,11 @@ on public.favorites for all to authenticated
 using (user_id = (select auth.uid()))
 with check (user_id = (select auth.uid()));
 
+grant execute on function public.is_dvx_admin() to authenticated;
+
 -- API table privileges. RLS remains the authorization boundary.
-grant select on public.apps, public.versions, public.banners, public.site_announcements, public.site_settings to anon, authenticated;
+grant select on public.apps, public.versions, public.banners, public.site_announcements to anon, authenticated;
+grant select on public.site_settings to authenticated;
 grant insert, update, delete on public.apps, public.versions, public.banners, public.site_announcements, public.site_settings, public.images to authenticated;
 grant select on public.images to authenticated;
 grant insert on public.downloads to anon, authenticated;
