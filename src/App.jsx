@@ -5,20 +5,23 @@ import {
   ChevronRight,X,LogIn,LogOut,Image as ImageIcon,BarChart3,Check,Menu,
   Sparkles,MonitorDown,Plus,Pencil,Trash2,Upload,RefreshCw,ExternalLink,
   AlertCircle,Layers,PanelTop, Megaphone,UserRound,Settings,Clock3,
-  ArrowUpRight,Eye,EyeOff,Star,Package,CalendarDays,SearchX
+  ArrowUpRight,Eye,EyeOff,Star,Package,CalendarDays,SearchX,Bell,FolderOpen,FileUp,History,TrendingUp
 } from "lucide-react";
 
 const themes=[["Abismo","abyss"],["Oceânico","ocean"],["Crimson","crimson"],["Gold","gold"],["Flame","flame"],["Aurora","aurora"]];
 const categories=[["all","Tudo",Grid2X2],["apps","Apps",MonitorDown],["games","Jogos",Gamepad2],["sites","Sites",Globe2],["favorites","Favoritos",Heart]];
-const blankApp={name:"",slug:"",category:"apps",short_description:"",description:"",developer:"",image_url:"",latest_version:"",file_size:"",download_url:"",compatibility:"",tags:"",published:false};
-const blankVersion={app_id:"",version:"",file_size:"",changelog:"",download_url:"",is_latest:false};
+const blankApp={name:"",slug:"",category:"apps",short_description:"",description:"",developer:"",image_url:"",latest_version:"",file_size:"",download_url:"",compatibility:"",tags:"",published:false,featured:false};
+const blankVersion={app_id:"",version:"",file_size:"",file_name:"",file_type:"",changelog:"",download_url:"",is_latest:false};
 const blankBanner={title:"",subtitle:"",image_url:"",target_url:"",active:false};
 const blankAnnouncement={title:"",body:"",kind:"info",active:true};
 const slugify=value=>(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
 const dateLabel=value=>value?new Date(value).toLocaleDateString("pt-BR"):"Não informado";
 const safeExternal=value=>/^https?:\/\//i.test(value||"");
+const formatBytes=value=>{const bytes=Number(value||0);if(!bytes)return "Não informado";const units=["B","KB","MB","GB"];const index=Math.min(Math.floor(Math.log(bytes)/Math.log(1024)),units.length-1);return (bytes/Math.pow(1024,index)).toFixed(index?1:0)+" "+units[index]};
+function imageDimensions(file){return new Promise(resolve=>{const objectUrl=URL.createObjectURL(file);const image=new Image();image.onload=()=>{resolve({width:image.naturalWidth,height:image.naturalHeight});URL.revokeObjectURL(objectUrl)};image.onerror=()=>{resolve({width:null,height:null});URL.revokeObjectURL(objectUrl)};image.src=objectUrl})}
 function Field({label,children,wide=false}){return <label className={wide?"field wide":"field"}><span>{label}</span>{children}</label>}
-function AppCard({item,open,fav,toggle}){return <article className="app-card"><button className="card-main" onClick={()=>open(item)}><div className="app-art">{item.image_url?<img src={item.image_url} alt=""/>:<span>{(item.name||"D").slice(0,1).toUpperCase()}</span>}</div><div className="app-meta"><span className="eyebrow">{item.category==="games"?"JOGO":item.category==="sites"?"SITE":"APLICATIVO"}</span><h3>{item.name}</h3><p>{item.short_description||"Sem descrição disponível."}</p><div className="card-foot"><span>{item.latest_version||"Sem versão"}</span><span>{item.file_size||"Tamanho não informado"}</span></div></div></button><button className={"icon-button favorite "+(fav?"active":"")} onClick={()=>toggle(item)} aria-label={fav?"Remover dos favoritos":"Adicionar aos favoritos"}><Heart size={17} fill={fav?"currentColor":"none"}/></button></article>}
+function AppCard({item,open,fav,toggle}){return <article className="app-card"><button className="card-main" onClick={()=>open(item)}><div className="app-art">{item.image_url?<img src={item.image_url} alt=""/>:<span>{(item.name||"D").slice(0,1).toUpperCase()}</span>}</div><div className="app-meta"><span className="eyebrow">{item.category==="games"?"JOGO":item.category==="sites"?"SITE":"APLICATIVO"}{item.featured?" · DESTAQUE":""}</span><h3>{item.name}</h3><p>{item.short_description||"Sem descrição disponível."}</p><div className="card-foot"><span>{item.latest_version||"Sem versão"}</span><span>{item.file_size||"Tamanho não informado"}</span><span>{Number(item.download_count||0).toLocaleString("pt-BR")} downloads</span></div></div></button><button className={"icon-button favorite "+(fav?"active":"")} onClick={()=>toggle(item)} aria-label={fav?"Remover dos favoritos":"Adicionar aos favoritos"}><Heart size={17} fill={fav?"currentColor":"none"}/></button></article>}
+function HomeShelf({title,subtitle,items,open,favorites,toggle}){if(!items?.length)return null;return <section className="home-shelf"><div className="shelf-heading"><div><span className="section-kicker">DVX SELECTION</span><h2>{title}</h2><p>{subtitle}</p></div><span>{items.length} itens</span></div><div className="shelf-grid">{items.map(item=><AppCard key={item.id} item={item} open={open} fav={favorites.includes(item.id)} toggle={toggle}/>)}</div></section>}
 export default function App(){
   const [theme,setTheme]=useState(()=>localStorage.getItem("dvx-theme")||"abyss");
   const [category,setCategory]=useState("all"),[query,setQuery]=useState(""),[sort,setSort]=useState("recent");
