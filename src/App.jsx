@@ -18,7 +18,6 @@ useEffect(()=>{loadCatalog()},[]);
 useEffect(()=>{if(!download||ready)return;if(count<=0){setReady(true);return}const t=setTimeout(()=>setCount(v=>v-1),1000);return()=>clearTimeout(t)},[download,count,ready]);
 useEffect(()=>{if(!admin||!adminOpen||!supabase)return;async function loadAdmin(){const [{data:d},{data:i},{count:c},{data:b}]=await Promise.all([supabase.from("apps").select("*, versions(*)").order("created_at",{ascending:false}),supabase.from("images").select("*").order("created_at",{ascending:false}),supabase.from("downloads").select("*",{count:"exact",head:true}),supabase.from("banners").select("*").order("created_at",{ascending:false})]);setAdminItems(d||[]);setImages(i||[]);setStatsDownloads(c||0);setBanners(b||[])}loadAdmin()},[admin,adminOpen]);
 const [adminItems,setAdminItems]=useState([]);
-const admin=profileRole==="admin";
 const visible=useMemo(()=>{let a=items.filter(x=>(category==="all"||x.category===category)&&(x.name+" "+(x.short_description||"")+" "+(x.description||"")+" "+(x.tags||[]).join(" ")).toLowerCase().includes(query.toLowerCase()));if(sort==="name")a.sort((x,y)=>x.name.localeCompare(y.name));if(sort==="popular")a.sort((x,y)=>(y.download_count||0)-(x.download_count||0));return a},[items,category,query,sort]);
 const stats=useMemo(()=>items.reduce((s,x)=>{s[x.category]=(s[x.category]||0)+1;s.downloads+=x.download_count||0;return s},{apps:0,games:0,sites:0,downloads:0}),[items]);
 function toggleFav(x){setFavorites(v=>v.includes(x.id)?v.filter(i=>i!==x.id):[...v,x.id])}
