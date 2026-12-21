@@ -398,3 +398,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .admin-file-row>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
 .admin-file-row>span{font-size:11px;color:var(--muted);white-space:nowrap}
 @media(max-width:560px){.admin-user-row{align-items:flex-start;flex-wrap:wrap}.role-pill{margin-left:50px}.profile-metrics{gap:6px}.profile-metrics>div{padding:8px}}
+
+
+/* Lightweight 3D profile cover: geometric depth only, no glow or pointer tracking */
+.profile-cover-3d{height:132px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:15px 18px;margin:4px 0 17px;border:1px solid var(--line);border-radius:15px;background-color:var(--soft);background-image:linear-gradient(120deg,rgba(20,22,34,.86),rgba(20,22,34,.25)),linear-gradient(135deg,var(--accent),transparent 65%);background-size:cover;background-position:center;transform:perspective(900px) rotateX(1.5deg);transform-origin:center bottom;transition:transform .22s ease,border-color .22s ease}
+.profile-cover-3d::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 0 48%,rgba(255,255,255,.055) 48.2% 48.8%,transparent 49%),linear-gradient(35deg,rgba(0,0,0,.22),transparent 70%);pointer-events:none}
+.profile-cover-3d span{position:relative;font-size:10px;font-weight:800;letter-spacing:.2em;color:#fff}
+.profile-cover-3d:hover{transform:perspective(900px) rotateX(0deg) translateY(-2px);border-color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.profile-cover-3d{transition:none}.profile-cover-3d:hover{transform:none}}
+@media(max-width:560px){.profile-cover-3d{height:104px}}
