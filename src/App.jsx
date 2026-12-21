@@ -25,6 +25,7 @@ function AppCard({item,open,fav,toggle}){return <article className="app-card" da
 function HomeShelf({title,subtitle,items,open,favorites,toggle}){if(!items?.length)return null;return <section className="home-shelf"><div className="shelf-heading"><div><span className="section-kicker">DVX SELECTION</span><h2>{title}</h2><p>{subtitle}</p></div><span>{items.length} itens</span></div><div className="shelf-grid">{items.map(item=><AppCard key={item.id} item={item} open={open} fav={favorites.includes(item.id)} toggle={toggle}/>)}</div></section>}
 export default function App(){
   const [theme,setTheme]=useState(()=>localStorage.getItem("dvx-theme")||"abyss");
+  const [themeTransition,setThemeTransition]=useState(null);
   const [category,setCategory]=useState("all"),[query,setQuery]=useState(""),[sort,setSort]=useState("recent");
   const [items,setItems]=useState([]),[loading,setLoading]=useState(!!isSupabaseConfigured),[catalogError,setCatalogError]=useState("");
   const [selected,setSelected]=useState(null),[favorites,setFavorites]=useState(()=>{try{return JSON.parse(localStorage.getItem("dvx-favorites")||"[]")}catch{return []}}),[recentlyViewed,setRecentlyViewed]=useState(()=>{try{return JSON.parse(localStorage.getItem("dvx-recently-viewed")||"[]")}catch{return []}});
@@ -40,6 +41,7 @@ export default function App(){
   const [tutorial,setTutorial]=useState(()=>!localStorage.getItem("dvx-tutorial-done")),[step,setStep]=useState(0),[mobile,setMobile]=useState(false);
   const [download,setDownload]=useState(null),[count,setCount]=useState(5),[ready,setReady]=useState(false);
 
+  function changeTheme(nextTheme){if(nextTheme===theme)return;const colors={abyss:"#9b78ff",ocean:"#4ebfe5",crimson:"#e45b72",gold:"#d5b66a",flame:"#f28a49",aurora:"#70cfae"};if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setTheme(nextTheme);return}setThemeTransition({id:Date.now(),color:colors[nextTheme]||colors.abyss});setTheme(nextTheme)}
   const admin=profileRole==="admin";
   useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem("dvx-theme",theme)},[theme]);
   useEffect(()=>{const icon=document.querySelector('link[rel="icon"]');if(icon){icon.href=branding.icon_url||"/dvx-icon.svg";if(branding.icon_url)icon.removeAttribute("type");else icon.type="image/svg+xml"}document.title="DVX.exe | Digital Discovery"},[branding.icon_url]);
@@ -120,7 +122,8 @@ export default function App(){
         <button className="icon-button menu-trigger" onClick={()=>setMobile(value=>!value)}><Menu size={19}/></button>
       </div>
     </header>
-    {themesOpen&&<div className="theme-popover"><b>Escolha seu ambiente</b>{themes.map(([name,key])=><button className="theme-option" key={key} onClick={()=>{setTheme(key);setThemesOpen(false)}}><span className="theme-dot" style={{background:{"abyss":"#9b78ff","ocean":"#4ebfe5","crimson":"#e45b72","gold":"#d5b66a","flame":"#f28a49","aurora":"#70cfae"}[key]}}/>{name}{theme===key&&<Check size={15}/>}</button>)}</div>}
+    {themeTransition&&<div key={themeTransition.id} className="theme-transition" style={{"--wipe-color":themeTransition.color}} aria-hidden="true" onAnimationEnd={()=>setThemeTransition(null)}><span className="theme-transition__blade"/></div>}
+    {themesOpen&&<div className="theme-popover"><b>Escolha seu ambiente</b>{themes.map(([name,key])=><button className="theme-option" key={key} onClick={()=>{changeTheme(key);setThemesOpen(false)}}><span className="theme-dot" style={{background:{"abyss":"#9b78ff","ocean":"#4ebfe5","crimson":"#e45b72","gold":"#d5b66a","flame":"#f28a49","aurora":"#70cfae"}[key]}}/>{name}{theme===key&&<Check size={15}/>}</button>)}</div>}
     {!selected?<main>
       <section className="hero" data-tilt="hero"><div className="hero-grid"/><div className="hero-copy"><span className="kicker"><Sparkles size={14}/> YOUR DIGITAL SPACE</span><h1>Encontre seu próximo<br/><em>download favorito.</em></h1><p>Aplicativos, jogos e ferramentas reunidos em um só lugar. Descubra algo novo.</p><div className="search-wrap"><Search size={19}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Pesquisar apps, jogos e sites..."/>{query&&<button className="icon-button" onClick={()=>setQuery("")}><X size={15}/></button>}</div><div className="hero-note">● CATÁLOGO DIGITAL / {items.length} PUBLICAÇÕES</div></div><div className="hero-side"><div className="orb orb-one"/><div className="orb orb-two"/><div className="hero-core"><div className="core-center"><span>DVX</span><small>DISCOVERY ENGINE</small></div></div><div className="hero-float hero-float-top"><span>01 / 06</span><b>EXPLORE</b><small>YOUR NEXT TOOL</small></div><div className="hero-float hero-float-bottom"><i/> DIGITAL LIBRARY <b>ONLINE</b></div><div className="hero-index">DVX / 001<br/><b>DISCOVER<br/>WITHOUT<br/>LIMITS.</b></div></div></section>
       {activeAnnouncement&&<section className={"announcement-bar "+(activeAnnouncement.kind||"info")}><Megaphone size={17}/><div><b>{activeAnnouncement.title}</b><span>{activeAnnouncement.body}</span></div></section>}
