@@ -353,7 +353,15 @@ drop policy if exists "record published downloads" on public.downloads;
 create policy "record published downloads"
 on public.downloads for insert to anon, authenticated
 with check (
-  exists (select 1 from public.apps a where a.id = app_id and a.published)
+  exists (select 1 from public.apps a where a.id = downloads.app_id and a.published)
+  and (
+    downloads.version_id is null
+    or exists (
+      select 1 from public.versions v
+      where v.id = downloads.version_id
+        and v.app_id = downloads.app_id
+    )
+  )
   and (
     (auth.uid() is null and user_id is null)
     or user_id = (select auth.uid())
