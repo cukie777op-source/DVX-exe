@@ -76,6 +76,7 @@ Contas novas começam sempre como \`role = 'user'\`. O cadastro público nunca c
 - Criar, ativar e excluir banners.
 - Publicar comunicados informativos, novidades e alertas.
 - Biblioteca de PNGs com pesquisa, pastas, dimensões, tamanho, cópia de URL, seleção, upload direto, substituição e exclusão.
+- Painel de identidade visual para definir logo, ícone do navegador e imagem de fundo usando itens da biblioteca.
 - Upload de arquivos pequenos e links externos para pacotes maiores.
 
 ## Build de produção
