@@ -272,7 +272,8 @@ begin
              a.name || ' recebeu a versão ' || new.version || '.'
       from public.favorites f
       join public.apps a on a.id = f.app_id
-      where f.app_id = new.app_id;
+      where f.app_id = new.app_id
+        and a.published;
     end if;
   elsif tg_op = 'UPDATE' then
     if new.is_latest and not old.is_latest then
@@ -281,7 +282,8 @@ begin
              a.name || ' recebeu a versão ' || new.version || '.'
       from public.favorites f
       join public.apps a on a.id = f.app_id
-      where f.app_id = new.app_id;
+      where f.app_id = new.app_id
+        and a.published;
     end if;
   end if;
   return new;
