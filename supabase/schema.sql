@@ -11,7 +11,6 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 alter table public.profiles add column if not exists avatar_url text;
-alter table public.apps add column if not exists featured boolean not null default false;
 
 create table if not exists public.apps (
   id uuid primary key default gen_random_uuid(),
@@ -32,6 +31,7 @@ create table if not exists public.apps (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.apps add column if not exists featured boolean not null default false;
 
 create table if not exists public.versions (
   id uuid primary key default gen_random_uuid(),
@@ -242,25 +242,30 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $dvx_notify$
 begin
-  if new.is_latest and (
-    tg_op = 'INSERT'
-    or (tg_op = 'UPDATE' and not old.is_latest)
-  ) then
-    insert into public.notifications (user_id, app_id, version_id, title, body)
-    select f.user_id,
-           new.app_id,
-           new.id,
-           'Nova versão disponível',
-           a.name || ' recebeu a versão ' || new.version || '.'
-    from public.favorites f
-    join public.apps a on a.id = f.app_id
-    where f.app_id = new.app_id;
+  if tg_op = 'INSERT' then
+    if new.is_latest then
+      insert into public.notifications (user_id, app_id, version_id, title, body)
+      select f.user_id, new.app_id, new.id, 'Nova versão disponível',
+             a.name || ' recebeu a versão ' || new.version || '.'
+      from public.favorites f
+      join public.apps a on a.id = f.app_id
+      where f.app_id = new.app_id;
+    end if;
+  elsif tg_op = 'UPDATE' then
+    if new.is_latest and not old.is_latest then
+      insert into public.notifications (user_id, app_id, version_id, title, body)
+      select f.user_id, new.app_id, new.id, 'Nova versão disponível',
+             a.name || ' recebeu a versão ' || new.version || '.'
+      from public.favorites f
+      join public.apps a on a.id = f.app_id
+      where f.app_id = new.app_id;
+    end if;
   end if;
   return new;
 end;
-$;
+$dvx_notify$;
 
 drop trigger if exists on_dvx_favorite_version_published on public.versions;
 create trigger on_dvx_favorite_version_published
